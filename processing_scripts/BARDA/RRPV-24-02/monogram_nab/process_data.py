@@ -307,4 +307,4 @@ savedir1 = f"/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/
 outputs.to_csv(savedir1 + fname, index=False)
 
 savedir2 = f"/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/nAb/misc_files/data_processing/"
-outputs.to_csv(savedir2 + fname, index=False)
+outputs.to_csv(savedir2 + "RRPV-24-02_Monogram_nAb_proposed_qdata_processed_2026-10-05.txt", index=False)
