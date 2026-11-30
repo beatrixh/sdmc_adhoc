@@ -186,8 +186,14 @@ assert set(reorder).symmetric_difference(outputs.columns) == set()
 
 outputs = outputs[reorder]
 
+# outputs.to_csv(
+#     "/networks/vtn/lab/SDMC_labscience/assays/Binding_Ab_via_MSD/PPD_ThermoFisher/example_data/example_processed_data/RRPV-24-02_PPDVAC167_UBT_20260921_v1_DRAFT_PROCESSED_2026-10-05.txt",
+#     sep="\t",
+#     index=False
+# )
+
 outputs.to_csv(
-    "/networks/vtn/lab/SDMC_labscience/assays/Binding_Ab_via_MSD/PPD_ThermoFisher/example_data/example_processed_data/RRPV-24-02_PPDVAC167_UBT_20260921_v1_DRAFT_PROCESSED_2026-10-05.txt",
+    "/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/RRPV-24-02-Binding_Ab_via_MSD_proposed_qdata_processed_2026-10-05.txt",
     sep="\t",
     index=False
 )

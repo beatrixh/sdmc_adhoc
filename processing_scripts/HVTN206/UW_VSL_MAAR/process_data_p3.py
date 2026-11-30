@@ -222,7 +222,7 @@ new_full = pd.concat([
     outputs
 ])
 
-new_full.to_csv(savedir + f"HVTN206_MAAR_JanFebSept2026_combined_SDMC_PROCESSED_{today}.txt", sep='\t', index=False)
+new_full.to_csv(savedir + f"HVTN206_MAAR_SDMC_PROCESSED_{today}.txt", sep='\t', index=False)
 
 # CUMULATIVE SAMPLE UPLOAD SUMMARY
 cumulative_summary = new_full.loc[new_full.result_qualitative!='Not Done'].pivot(
