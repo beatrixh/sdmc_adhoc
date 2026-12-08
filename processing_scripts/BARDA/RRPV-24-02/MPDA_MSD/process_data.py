@@ -12,7 +12,7 @@ from datetime import date
 import sdmc_tools.process as sdmc_tools
 import sdmc_tools.access_ldms as access_ldms
 
-path = '/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/RRPV-24-02_PPDVAC167_UB_20261203_v1.csv'
+path = '/trials/barda/p009/data/LabData/MSD/submitted_by_lab/RRPV-24-02_PPDVAC167_UB_20261203_v1.csv'
 df = pd.read_csv(path)
 
 # ONCE RECON FILE UPLOADED, USE IT TO CHECK FOR SAMPLE COMPLETENESS (rewrite check below so its not just subject) -------------------------- #
@@ -206,7 +206,7 @@ assert set(reorder).symmetric_difference(outputs.columns) == set()
 outputs = outputs[reorder]
 
 outputs.to_csv(
-    "/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/RRPV-24-02_PPDVAC167_UB_20261203_v1_processed_2026-12-07.txt",
+    "/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/RRPV-24-02_PPDVAC167_UB_20261203_v1_processed_2026-12-08.txt",
     sep="\t",
     index=False
 )
@@ -223,7 +223,7 @@ summary_counts = outputs.pivot_table(
 ).fillna(0)
 
 summary_counts.to_excel(
-    '/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/RRPV-24-02_binding_ab_via_msd_data_summary_2026-12-07.xlsx'
+    '/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/RRPV-24-02_binding_ab_via_msd_data_summary_2026-12-08.xlsx'
 )
 
 # waiting for RECON file to make sure these are expected missing
