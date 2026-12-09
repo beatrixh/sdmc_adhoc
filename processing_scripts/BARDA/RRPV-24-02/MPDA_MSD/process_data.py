@@ -19,6 +19,13 @@ df = pd.read_csv(path)
 # recon = pd.read_csv('/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/RECON_FILE_TO_BE_UPLOADED.csv')
 # assert len(set(df.SUBJECT).symmmetric_difference(recon.SUBJECT)) == 0
 
+
+# first, ensure that all rows with a decimal have two trailing zeros.
+# then, clip the decimal + trailing zeros
+
+assert df.loc[(df.RESULT.notna()) & (df.RESULT.str.contains("\."))].RESULT.str[-3:].unique() == np.array(['.00'])
+df.loc[(df.RESULT.notna()) & (df.RESULT.str.contains("\.")),'RESULT'] = df.loc[(df.RESULT.notna()) & (df.RESULT.str.contains("\."))].RESULT.str[:-3]
+
 def _assert_none_bad(df: pd.DataFrame, bad: pd.Series, col: str) -> None:
     if bad.any():
         examples = df.loc[bad, col].astype(str).value_counts().head(10).to_dict()
@@ -206,7 +213,7 @@ assert set(reorder).symmetric_difference(outputs.columns) == set()
 outputs = outputs[reorder]
 
 outputs.to_csv(
-    "/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/RRPV-24-02_PPDVAC167_UB_20261203_v1_processed_2026-12-08.txt",
+    "/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/BARDA_RRPV-24-02_bindingMSD_processed_2026-12-09.txt",
     sep="\t",
     index=False
 )
@@ -223,7 +230,7 @@ summary_counts = outputs.pivot_table(
 ).fillna(0)
 
 summary_counts.to_excel(
-    '/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/RRPV-24-02_binding_ab_via_msd_data_summary_2026-12-08.xlsx'
+    '/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/RRPV-24-02_binding_ab_via_msd_data_summary_2026-12-09.xlsx'
 )
 
 # waiting for RECON file to make sure these are expected missing
