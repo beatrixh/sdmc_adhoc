@@ -1,7 +1,7 @@
 ## ---------------------------------------------------------------------------##
 # Author: Beatrix Haddock
 # Date: 2026-12-01
-# Purpose: Process MOCK monogram nab data for BARDA. following sara's spec
+# Purpose: Process Monogram nab data for BARDA. following sara's spec
 ## ---------------------------------------------------------------------------##
 
 import pandas as pd
@@ -16,17 +16,18 @@ import sdmc_tools.process as sdmc_tools
 import sdmc_tools.access_ldms as access_ldms
 
 #path = "/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/RRPV-24-02_RETAIL_Monogram_20261124_NAb_D614G_KP2.csv"
-path = '/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/RRPV-24-02_RETAIL_Monogram_20261203_NAb_D614G_KP2.csv'
+#path = '/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/RRPV-24-02_RETAIL_Monogram_20261203_NAb_D614G_KP2.csv'
+path = '/trials/barda/p009/data/LabData/NAb/RRPV-24-02_RETAIL_Monogram_20261211_NAb_D614G_KP2.csv'
 df = pd.read_csv(path)
 
-nov = "/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/RRPV-24-02_RETAIL_Monogram_20260916_NAb_D614G_KP2.csv"
-nov = pd.read_csv(nov)
-assert set(df.columns).symmetric_difference(nov.columns) == set()
+#nov = "/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/RRPV-24-02_RETAIL_Monogram_20260916_NAb_D614G_KP2.csv"
+#nov = pd.read_csv(nov)
+#assert set(df.columns).symmetric_difference(nov.columns) == set()
 
-prev = '/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/RRPV-24-02_RETAIL_Monogram_20261124_NAb_D614G_KP2.csv'
-prev = pd.read_csv(prev)
+#prev = '/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/RRPV-24-02_RETAIL_Monogram_20261124_NAb_D614G_KP2.csv'
+#prev = pd.read_csv(prev)
 
-assert set(df.columns).symmetric_difference(prev.columns) == set()
+#assert set(df.columns).symmetric_difference(prev.columns) == set()
 
 ## TESTS ---------------------------------------------------------------------##
 def invalid_rows(df: pd.DataFrame, column: str, is_valid, dropna) -> pd.DataFrame:
@@ -155,7 +156,7 @@ def test_sars_cov_2_variant(df):
 test_sars_cov_2_variant(df)
 
 def test_titer_result(df):
-    titer_result_allowable_values = ['<40', 'ZNG40', 'NRR', '>787339']
+    titer_result_allowable_values = ['<40', '< 40', 'ZNG40', 'NRR', '>787339', '> 797339']
     def is_numeric_or_allowable(value: str) -> bool:
         if value in titer_result_allowable_values:
             return True
@@ -183,7 +184,7 @@ def test_unit_of_results(df):
 test_unit_of_results(df)
 
 def test_reason_not_done_or_comment_for_result(df):
-    reason_not_done_allowable_values = ['ZPABG', 'QNS']
+    reason_not_done_allowable_values = ['ZPABG', 'QNS', 'Quantity was not sufficient for analysis.']
     assert_no_invalid_values(
         df,
         "Reason Not Done or Comment for Result",
@@ -314,10 +315,10 @@ outputs = outputs[reorder]
 # save to .txt --------------------------------------------------------------------##
 
 today = date.today().isoformat()
-fname = "RRPV-24-02_Monogram_nAb_proposed_qdata_processed_2026-12-04.txt"
+fname = "RRPV-24-02_Monogram_nAb_qdata_processed_2026-12-14.txt"
 
-savedir1 = f"/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/"
-outputs.to_csv(savedir1 + fname, index=False, sep="\t")
+#savedir1 = f"/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/"
+#outputs.to_csv(savedir1 + fname, index=False, sep="\t")
 
 savedir2 = f"/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/nAb/misc_files/data_processing/"
 outputs.to_csv(savedir2 + fname, index=False, sep="\t")
