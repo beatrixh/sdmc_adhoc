@@ -1,6 +1,7 @@
 ## ---------------------------------------------------------------------------##
 # Author: Beatrix Haddock
 # Date: 2026-12-01
+# Modified 2026-12-14 by Sara Thiebaud
 # Purpose: Process Monogram nab data for BARDA. following sara's spec
 ## ---------------------------------------------------------------------------##
 
@@ -312,13 +313,17 @@ assert set(reorder).symmetric_difference(outputs.columns) == set()
 
 outputs = outputs[reorder]
 
+# map output values (see processing notes) to remove spaces from result titers and standardize QNS notation.
+outputs['result_titer'] = outputs.apply(lambda row: row['result_titer'].replace(' ', ''), axis=1)
+outputs['lab_comments'] = outputs.apply(lambda row: 'QNS' if row['lab_comments']=='Quantity was not sufficient for analysis.' else row['lab_comments'], axis=1)
+
 # save to .txt --------------------------------------------------------------------##
 
 today = date.today().isoformat()
-fname = "RRPV-24-02_Monogram_nAb_qdata_processed_2026-12-14.txt"
+fname = "RRPV-24-02_Monogram_nAb_processed_2026-12-17.txt"
 
 #savedir1 = f"/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/"
 #outputs.to_csv(savedir1 + fname, index=False, sep="\t")
 
-savedir2 = f"/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/nAb/misc_files/data_processing/"
+savedir2 = f"/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02_Retail/assays/nAb/misc_files/data_processing/"
 outputs.to_csv(savedir2 + fname, index=False, sep="\t")
