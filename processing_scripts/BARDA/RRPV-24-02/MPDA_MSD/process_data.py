@@ -213,7 +213,7 @@ assert set(reorder).symmetric_difference(outputs.columns) == set()
 outputs = outputs[reorder]
 
 outputs.to_csv(
-    "/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/BARDA_RRPV-24-02_bindingMSD_processed_2026-12-09.txt",
+    "/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02_Retail/assays/Binding_Ab_via_MSD/misc_files/data_processing/BARDA_RRPV-24-02_bindingMSD_processed_2026-12-09.txt",
     sep="\t",
     index=False
 )
@@ -230,7 +230,7 @@ summary_counts = outputs.pivot_table(
 ).fillna(0)
 
 summary_counts.to_excel(
-    '/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02/assays/Binding_Ab_via_MSD/misc_files/data_processing/RRPV-24-02_binding_ab_via_msd_data_summary_2026-12-09.xlsx'
+    '/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02_Retail/assays/Binding_Ab_via_MSD/misc_files/data_processing/RRPV-24-02_binding_ab_via_msd_data_summary_2026-12-09.xlsx'
 )
 
 # waiting for RECON file to make sure these are expected missing
