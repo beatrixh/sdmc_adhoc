@@ -10,16 +10,78 @@ import numpy as np
 import os
 from datetime import date
 
+import pdb
 import re
 from datetime import datetime
 
 import sdmc_tools.process as sdmc_tools
 import sdmc_tools.access_ldms as access_ldms
 
-#path = "/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/RRPV-24-02_RETAIL_Monogram_20261124_NAb_D614G_KP2.csv"
-#path = '/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/RRPV-24-02_RETAIL_Monogram_20261203_NAb_D614G_KP2.csv'
-path = '/trials/barda/p009/data/LabData/NAb/RRPV-24-02_RETAIL_Monogram_20261211_NAb_D614G_KP2.csv'
-df = pd.read_csv(path)
+WORKING_DIR = f"/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02_Retail/assays/nAb/misc_files/data_processing/"
+
+INPUT_FILES = [
+    'RRPV-24-02_RETAIL_Monogram_20261211_NAb_D614G_KP2.csv',
+    'RRPV-24-02_RETAIL_Monogram_20261229_NAb_D614G_KP2.csv'
+]
+
+INPUT_DIR = '/trials/barda/p009/data/LabData/NAb/submitted_by_lab/'
+
+PICK_LIST = '/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02_Retail/assays/pick_list/p009_samplelist.csv'
+
+
+TODAY = date.today().isoformat()
+
+COLUMN_NAMING = {
+    'titer_result':'result_titer',
+    'unit_of_results':'result_units',
+    'reason_not_done_or_comment_for_result':'lab_comments',
+    'collection_date':'drawdt',
+    'monogram_accession':'sample_id_lab',
+    'specimen_type':'spectype',
+    'protocol_code':'protocol',
+    'pvc':'visitno',
+    'patient_number':'ptid',
+    'source_file_name':'input_file_name'
+}
+
+OUTPUT_COLUMNS = [
+    'network',
+    'protocol',
+    'sample_id',
+    'sample_id_lab',
+    'specrole',
+    'visitno',
+    'visit_description',
+    'ptid',
+    'drawdt',
+    'collection_time',
+    'spectype',
+    'upload_lab_id',
+    'assay_lab_name',
+    'test_method',
+    'assay_type',
+    'assay_subtype',
+    'assay_details',
+    'assay_precision',
+    'pseudovirus',
+    'result_titer',
+    'result_units',
+    'lloq',
+    'uloq',
+    'cutoff',
+    'lab_comments',
+    'input_file_name',
+    'sdmc_data_receipt_datetime',
+    'sdmc_processing_datetime',
+]
+
+df = pd.DataFrame()
+for f in INPUT_FILES:
+    ds = pd.read_csv(os.path.join(INPUT_DIR, f))
+    ds['source_file_name'] = f
+    df = pd.concat([df, ds])
+
+
 
 #nov = "/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/RRPV-24-02_RETAIL_Monogram_20260916_NAb_D614G_KP2.csv"
 #nov = pd.read_csv(nov)
@@ -256,62 +318,22 @@ md = {
 outputs = sdmc_tools.processing_minus_ldms(
     df,
     metadata_dict=md,
-    input_data_path=path,
+    input_data_path=INPUT_DIR,
     cols_to_lower=True,
 )
 
+del outputs['input_file_name']
+
 # renaming, following sara's spec
-rename = {
-    'titer_result':'result_titer',
-    'unit_of_results':'result_units',
-    'reason_not_done_or_comment_for_result':'lab_comments',
-    'collection_date':'drawdt',
-    'monogram_accession':'sample_id_lab',
-    'specimen_type':'spectype',
-    'protocol_code':'protocol',
-    'pvc':'visitno',
-    'patient_number':'ptid',
-}
-outputs = outputs.rename(columns=rename)
+
+outputs = outputs.rename(columns=COLUMN_NAMING)
 outputs['pseudovirus'] = outputs.test_method.str[11:]
 
 # reorder according to sara's spec
-reorder = [
-    'network',
-    'protocol',
-    'sample_id',
-    'sample_id_lab',
-    'specrole',
-    'visitno',
-    'visit_description',
-    'ptid',
-    'drawdt',
-    'collection_time',
-    'spectype',
-    'upload_lab_id',
-    'assay_lab_name',
-    'test_method',
-    'assay_type',
-    'assay_subtype',
-    'assay_details',
-    'assay_precision',
-    'pseudovirus',
-    'result_titer',
-    'result_units',
-    'lloq',
-    'uloq',
-    'cutoff',
-    'lab_comments',
-    'input_file_name',
-    'sdmc_data_receipt_datetime',
-    'sdmc_processing_datetime',
-]
-
-
 # make sure these match
-assert set(reorder).symmetric_difference(outputs.columns) == set()
+assert set(OUTPUT_COLUMNS).symmetric_difference(outputs.columns) == set()
 
-outputs = outputs[reorder]
+outputs = outputs[OUTPUT_COLUMNS]
 
 # map output values (see processing notes) to remove spaces from result titers and standardize QNS notation.
 outputs['result_titer'] = outputs.apply(lambda row: row['result_titer'].replace(' ', ''), axis=1)
@@ -319,11 +341,21 @@ outputs['lab_comments'] = outputs.apply(lambda row: 'QNS' if row['lab_comments']
 
 # save to .txt --------------------------------------------------------------------##
 
-today = date.today().isoformat()
-fname = "RRPV-24-02_Monogram_nAb_processed_2026-12-17.txt"
+
+fname = 'RRPV-24-02_Monogram_nAb_processed_' + TODAY + '.txt'
 
 #savedir1 = f"/networks/vtn/lab/SDMC_labscience/assays/NAb/Monogram/example_data/"
 #outputs.to_csv(savedir1 + fname, index=False, sep="\t")
 
-savedir2 = f"/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02_Retail/assays/nAb/misc_files/data_processing/"
-outputs.to_csv(savedir2 + fname, index=False, sep="\t")
+
+outputs.to_csv(WORKING_DIR + fname, index=False, sep="\t")
+
+
+# completeness checks against the pick list
+pl = pd.read_csv(PICK_LIST)
+
+output_samples = outputs[['ptid', 'visitno']].drop_duplicates()
+pl_samples = pl[['Patient No.', 'Protocol Visit Code']].drop_duplicates()
+m = pd.merge(pl_samples, output_samples, how='outer', left_on=['Patient No.', 'Protocol Visit Code'], right_on=['ptid', 'visitno'], indicator=True)
+m.to_csv(os.path.join(WORKING_DIR, 'check_against_pick_list_' + TODAY + '.csv'), index=False)
+pdb.set_trace()
