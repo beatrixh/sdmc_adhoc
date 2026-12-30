@@ -20,7 +20,7 @@ import sdmc_tools.access_ldms as access_ldms
 WORKING_DIR = f"/networks/vtn/lab/SDMC_labscience/studies/BARDA/RRPV-24-02_Retail/assays/nAb/misc_files/data_processing/"
 
 INPUT_FILES = [
-    'RRPV-24-02_RETAIL_Monogram_20261211_NAb_D614G_KP2.csv',
+    # 'RRPV-24-02_RETAIL_Monogram_20261211_NAb_D614G_KP2.csv',
     'RRPV-24-02_RETAIL_Monogram_20261229_NAb_D614G_KP2.csv'
 ]
 
@@ -358,4 +358,3 @@ output_samples = outputs[['ptid', 'visitno']].drop_duplicates()
 pl_samples = pl[['Patient No.', 'Protocol Visit Code']].drop_duplicates()
 m = pd.merge(pl_samples, output_samples, how='outer', left_on=['Patient No.', 'Protocol Visit Code'], right_on=['ptid', 'visitno'], indicator=True)
 m.to_csv(os.path.join(WORKING_DIR, 'check_against_pick_list_' + TODAY + '.csv'), index=False)
-pdb.set_trace()
